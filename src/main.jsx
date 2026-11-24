@@ -5,12 +5,15 @@ import { RouterProvider } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 
 import GlobalStyles from './styles/globalStyles';
+import AppProvider from './hooks';
 import { router } from './routes';
 
 createRoot(document.getElementById('root')).render(
     <StrictMode>
-        <RouterProvider router={router} />
-        <GlobalStyles />
-        <ToastContainer autoClose={2000} theme="dark" />
+        <AppProvider>
+            <RouterProvider router={router} />
+            <GlobalStyles />
+            <ToastContainer autoClose={2000} theme="dark" />
+        </AppProvider>
     </StrictMode>,
 );

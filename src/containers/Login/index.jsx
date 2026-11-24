@@ -7,6 +7,7 @@ import * as yup from 'yup';
 import CartImg from '../../assets/icons/cart.svg';
 import { Button } from '../../components/Button';
 import { Logo } from '../../components/Logo';
+import { useUser } from '../../hooks/UserContext';
 import { api } from '../../services/api';
 import {
     CampoItem,
@@ -21,6 +22,7 @@ import {
 
 export function Login() {
     const navigate = useNavigate();
+    const { putUserData } = useUser();
 
     const schema = yup
         .object({
@@ -45,9 +47,7 @@ export function Login() {
     });
     const onSubmit = async (data) => {
         try {
-            const {
-                data: { token },
-            } = await toast.promise(
+            const { data: userData } = await toast.promise(
                 api.post('/sessions', {
                     email: data.email,
                     password: data.password,
@@ -57,13 +57,12 @@ export function Login() {
                     success: 'Seja bem-vindo(a)!',
                 },
             );
-            localStorage.setItem('token', token);
+            putUserData(userData);
 
             setTimeout(() => {
                 navigate('/');
             }, 2000);
-        } catch (error) {
-            console.error(error);
+        } catch {
             toast.error('Email ou senha incorretos.');
         }
     };
