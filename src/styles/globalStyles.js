@@ -3,10 +3,12 @@ import { createGlobalStyle } from 'styled-components';
 const globalStyles = createGlobalStyle`
     html {
         overflow-y: visible;
+        overflow-x: hidden;
     }
 
     body {
         min-height: 100vh;
+        overflow-x: hidden;
         overflow-y: auto;
     }
 

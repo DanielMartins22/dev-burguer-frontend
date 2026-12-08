@@ -1,6 +1,6 @@
 import styled, { css } from 'styled-components';
 
-import BackgroundLogin from '../../assets/backgrounds/bg-login.svg';
+import BackgroundLogin from '../../assets/backgrounds/texture.svg';
 
 export const ContainerLogo = styled.div`
     display: flex;
