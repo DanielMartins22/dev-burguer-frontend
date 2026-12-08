@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 
 import { useLocation, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 import { CardProduct } from '../../components/CardProduct';
+import { useUser } from '../../hooks/UserContext';
 import { api } from '../../services/api';
 import { formatPrice } from '../../utils/formatPrice';
 import {
@@ -17,6 +19,7 @@ export function Menu() {
     const [categories, setCategories] = useState([]);
     const [products, setProducts] = useState([]);
 
+    const { userInfo } = useUser();
     const navigate = useNavigate();
 
     const { search } = useLocation();
@@ -35,29 +38,48 @@ export function Menu() {
     });
 
     useEffect(() => {
-        async function loadCategories() {
-            const { data } = await api.get('/categories');
+        let isCurrentRequest = true;
 
-            const newCategories = [{ id: 0, name: 'Todas' }, ...data];
+        async function loadMenu() {
+            setCategories([]);
+            setProducts([]);
 
-            setCategories(newCategories);
+            try {
+                const [{ data: categoriesData }, { data: productsData }] =
+                    await Promise.all([
+                        api.get('/categories'),
+                        api.get('/products'),
+                    ]);
+
+                if (!isCurrentRequest) return;
+
+                setCategories([{ id: 0, name: 'Todas' }, ...categoriesData]);
+                setProducts(
+                    productsData
+                        .filter((product) => product)
+                        .map((product) => ({
+                            currencyValue: formatPrice(product.price),
+                            ...product,
+                        })),
+                );
+            } catch (error) {
+                if (!isCurrentRequest) return;
+
+                if (error.response?.status === 401) {
+                    toast.error('Sua sessão expirou. Faça login novamente.');
+                    return;
+                }
+
+                toast.error('Não foi possível carregar o cardápio.');
+            }
         }
 
-        async function loadProducts() {
-            const { data } = await api.get('/products');
+        loadMenu();
 
-            const newProducts = data
-                .filter((product) => product)
-                .map((product) => ({
-                    currencyValue: formatPrice(product.price),
-                    ...product,
-                }));
-
-            setProducts(newProducts);
-        }
-        loadCategories();
-        loadProducts();
-    }, []);
+        return () => {
+            isCurrentRequest = false;
+        };
+    }, [userInfo.token]);
 
     const filteredProducts =
         activeCategory === 0
